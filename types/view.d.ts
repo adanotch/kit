@@ -97,10 +97,11 @@ declare namespace Adanotch {
     value: string;
     size?: number;
   }
-  /** A short status or count: one or two words. */
+  /** A short status or count: one or two words. A pill on the tone at 16 %, in the tone's colour. */
   interface BadgeNode {
     type: "badge";
     text: string;
+    /** Default `accent`. */
     tone?: Tone;
     /** A small dot before the text. */
     dot?: boolean;
@@ -108,7 +109,7 @@ declare namespace Adanotch {
     live?: boolean;
     /** An SF Symbol before the text. */
     icon?: Symbol;
-    /** A solid ground with light text, for one badge that should stand out ("New"). */
+    /** The tone itself as the ground, with dark text, for one badge that should stand out ("New"). */
     filled?: boolean;
   }
   /** Alert looks: no ground, the tone at 12 % with a tone edge, or the card ground with a hairline. */
@@ -127,11 +128,16 @@ declare namespace Adanotch {
     /** One small button at the trailing edge; it calls `onAction(action, ctx, value)`. */
     button?: { label: string; action: string; value?: JSONValue };
   }
-  /** Card looks. `tinted` is a soft accent ground; `brand` is the one highlighted card of a view. */
+  /**
+   * Card looks. On the island every card is a dark ground with 22 pt corners and a hairline edge (`bordered`, the
+   * default, and `borderless` look the same there). `tinted` is a soft indigo ground; `brand` is an indigo gradient,
+   * the one highlighted card of a view.
+   */
   type CardVariant = "bordered" | "borderless" | "tinted" | "brand";
   /**
    * A group of related content on a card ground. With an `action` the whole card is a button
-   * (`onAction(action, ctx, value)`); `selected` marks the chosen one in a set of cards. Not for the compact slot.
+   * (`onAction(action, ctx, value)`); `selected` marks the chosen one in a set of cards with a cream edge. Not for the
+   * compact slot.
    */
   interface CardNode {
     type: "card";
@@ -221,7 +227,7 @@ declare namespace Adanotch {
   interface TabsNode {
     type: "tabs";
     tabs: Tab[];
-    /** `container` (default): the active tab is a raised pill. `underline`: a line under the active title. */
+    /** `container` (default): the active tab is a cream pill on a grey track. `underline`: a line under the active title. */
     style?: "container" | "underline";
   }
   interface DividerNode {
@@ -231,7 +237,10 @@ declare namespace Adanotch {
   interface SpacerNode {
     type: "spacer";
   }
-  /** `primary` is the one main action of a view; `secondary` and `outline` are quieter; `destructive` deletes. */
+  /**
+   * Every button is a pill. `primary` is the one main action of a view: cream with dark text, the island's colour for
+   * "on". `secondary` (a faint white ground) and `outline` are quieter; `destructive` deletes.
+   */
   type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "tinted" | "destructive";
   interface ButtonNode {
     type: "button";
@@ -244,7 +253,7 @@ declare namespace Adanotch {
     size?: "small" | "regular";
     value?: JSONValue;
   }
-  /** `onAction(action, ctx, isOn)`. */
+  /** A switch, cream while on. `onAction(action, ctx, isOn)`. */
   interface ToggleNode {
     type: "toggle";
     label: string;
@@ -325,7 +334,7 @@ declare namespace Adanotch {
     value: string;
     options: PickerOption[];
     label?: string;
-    /** `menu` (default): a drop-down. `segmented`: a row of segments, for 2–4 short options. */
+    /** `menu` (default): a drop-down. `segmented`: a row of segments with the chosen one in cream, for 2–4 short options. */
     style?: "menu" | "segmented";
   }
   interface ListItem {

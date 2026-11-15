@@ -116,6 +116,11 @@ declare namespace Adanotch {
     island: {
       show(activity: IslandActivity): void;
       hide(id: string): void;
+      /**
+       * Opens the island on your card in Extensions, only within 10 s of the user using one of your controls or
+       * banner buttons. Needs no permission.
+       */
+      open(): Promise<void>;
     };
 
     events: {
@@ -148,8 +153,14 @@ declare namespace Adanotch {
       /** Needs "clipboard.write". Up to 1 MB. */
       writeText(text: string): Promise<void>;
     };
-    /** Needs "notifications": a short toast in the island. */
-    notify: { island(notification: IslandNotification): void };
+    notify: {
+      /** Needs "notifications": a short toast beside the notch. */
+      island(notification: IslandNotification): void;
+      /** Needs "notifications": a banner below the notch, with up to two buttons. */
+      banner(banner: IslandBanner): void;
+      /** Takes a banner of yours away before its time; without an id, the default `"banner"`. */
+      dismiss(id?: string): void;
+    };
     /** Uses what the Music module sees, so that module must be on. */
     media: {
       /** Needs "media.read". `null` when nothing plays. */

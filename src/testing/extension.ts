@@ -7,6 +7,7 @@ import { defaultMocks } from "./mocks.ts";
 import type { AnyMock, Mocks } from "./mocks.ts";
 import type {
   ActivityMessage,
+  BannerMessage,
   JSONValue,
   LogLevel,
   NativeBridge,
@@ -97,6 +98,10 @@ export class TestExtension {
   readonly sounds: string[] = [];
   /** Commands passed to `timer.start()`, `pause()`, `reset()`, `skip()`, `select()` while `timer.control` isn't mocked. */
   readonly timerCommands: string[] = [];
+  /** Banners from `notify.banner`, by id; `notify.dismiss` removes them. */
+  readonly banners = new Map<string, BannerMessage>();
+  /** How many times `island.open()` was called. */
+  islandOpens = 0;
   /** Activities from `island.show`, by id; `island.hide` removes them. */
   readonly activities = new Map<string, ActivityMessage>();
   /** What `storage` holds, decoded. */
@@ -310,6 +315,10 @@ export class TestExtension {
         if (message.remove) this.activities.delete(message.id);
         else this.activities.set(message.id, message);
         break;
+      case "banner":
+        if (message.remove) this.banners.delete(message.id);
+        else this.banners.set(message.id, message);
+        break;
       case "request":
         void this.#answer(message);
         break;
@@ -347,6 +356,9 @@ export class TestExtension {
         return null;
       case "sound.play":
         this.sounds.push(String(params["name"]));
+        return null;
+      case "island.open":
+        this.islandOpens += 1;
         return null;
       case "clipboard.writeText":
         if (!mocked) {

@@ -82,7 +82,22 @@ activity<Settings>({
     if (action === "open") await AdanotchKit.open("https://example.com");
     await clipboard.writeText("copied");
     notify.island({ text: "Done", icon: "checkmark", tone: "success", duration: 4 });
-    island.show({ id: "a", compact: { leading: ui.icon("bell") }, duration: 5 });
+    island.show({ id: "a", compact: { leading: ui.icon("bell") }, duration: 5, priority: "attention" });
+    notify.banner({
+      id: "build",
+      title: "Build failed",
+      subtitle: "main · 2 errors",
+      icon: "xmark.octagon",
+      tone: "danger",
+      priority: "news",
+      duration: 10,
+      buttons: [
+        { label: "Retry", action: "retry", value: 1, primary: true },
+        { label: "Show", action: "show" },
+      ],
+    });
+    notify.dismiss("build");
+    if (action === "show") await island.open();
   },
 
   onSettingsChange(ctx) {

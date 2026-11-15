@@ -79,5 +79,48 @@ declare namespace Adanotch {
     expanded?: Node;
     /** Seconds (1–60) before it goes away on its own; without it, it stays until `hide(id)`. */
     duration?: number;
+    /**
+     * `attention` puts a lasting activity before music and other running activities beside the notch, and keeps it
+     * visible when the user hides running activities there. For something that waits on the user; default `normal`.
+     */
+    priority?: "normal" | "attention";
+  }
+  /**
+   * How much a banner matters. `news` (something nice to know) waits in Recent notifications while the user is in a
+   * Focus; `normal` (default) always shows.
+   */
+  type BannerPriority = "news" | "normal";
+  interface BannerButton {
+    label: string;
+    /** Calls `onAction(action, ctx, value)`, which may call `open()` or `island.open()`. The banner goes. */
+    action: string;
+    value?: JSONValue;
+    /** The one filled button, in the banner's tone. */
+    primary?: boolean;
+  }
+  /**
+   * A banner below the notch with your extension's name above it. Without buttons a click on it opens your card in
+   * the island; with them, it only answers its buttons. Every banner is also listed in Recent notifications.
+   */
+  interface IslandBanner {
+    /** Yours to choose; a banner with the same id replaces the one showing. Default `"banner"`. */
+    id?: string;
+    /** Up to 80 characters. */
+    title: string;
+    /** One line under the title, up to 120 characters. */
+    subtitle?: string;
+    /** Default `bell.fill`. */
+    icon?: Symbol;
+    /** Colours the icon and the primary button. Default `accent`. */
+    tone?: Tone;
+    /** Default `normal`. */
+    priority?: BannerPriority;
+    /**
+     * Seconds, 2–30; default 6. The user's banner length setting scales it, and it waits while the pointer is on it.
+     * At most 6 banners a minute.
+     */
+    duration?: number;
+    /** At most two. */
+    buttons?: BannerButton[];
   }
 }

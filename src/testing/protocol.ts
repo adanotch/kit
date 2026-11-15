@@ -29,6 +29,7 @@ export type RuntimeMessage =
   | { type: "subscribe"; event: string; on: boolean }
   | { type: "notify"; text: string; icon?: string; tone?: string; duration?: number }
   | ActivityMessage
+  | BannerMessage
   | RequestMessage
   | { type: "done"; id: number | null; ms: number };
 
@@ -40,6 +41,21 @@ export interface ActivityMessage {
   compact?: ViewNode | null;
   expanded?: ViewNode | null;
   duration?: number | null;
+  priority?: "normal" | "attention" | null;
+}
+
+/** `notify.banner(...)`, or `notify.dismiss(id)` (`remove: true`). */
+export interface BannerMessage {
+  type: "banner";
+  id: string;
+  remove?: true;
+  title?: string;
+  subtitle?: string | null;
+  icon?: string | null;
+  tone?: string | null;
+  priority?: "news" | "normal" | null;
+  duration?: number | null;
+  buttons?: { label: string; action: string; value: JSONValue; primary: boolean }[];
 }
 
 /** The extension asks Adanotch for something: a fetch, system stats, opening a link… */

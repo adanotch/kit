@@ -8,4 +8,12 @@ export type {
   RequestEntry,
 } from "./extension.ts";
 export type { MockRequest, MockResponse, Mocks } from "./mocks.ts";
-export type { ActivityMessage, JSONValue, LogLevel, RuntimeMessage, View, ViewNode } from "./protocol.ts";
+export type {
+  ActivityMessage,
+  BannerMessage,
+  JSONValue,
+  LogLevel,
+  RuntimeMessage,
+  View,
+  ViewNode,
+} from "./protocol.ts";

@@ -804,10 +804,15 @@
         compact: activity.compact || null,
         expanded: activity.expanded || null,
         duration: activity.duration === undefined ? null : Number(activity.duration),
+        priority: activity.priority === undefined ? null : String(activity.priority),
       });
     },
     hide(id) {
       send({ type: "activity", id: String(id), remove: true });
+    },
+    /** Opens the island on this extension's card; the host allows it only right after the user used a control. */
+    open() {
+      return request("island.open");
     },
   };
 
@@ -898,6 +903,40 @@
         tone: notification && notification.tone,
         duration: notification && notification.duration,
       });
+    },
+    /** A banner below the notch: a title, a line under it and up to two buttons that call `onAction`. */
+    banner(banner) {
+      requirePermission("notifications");
+      if (!banner || typeof banner !== "object") throw new TypeError("notify.banner: needs an object");
+      const title = String(banner.title || "");
+      if (!title) throw new TypeError("notify.banner: needs a title");
+      const buttons = banner.buttons === undefined ? [] : banner.buttons;
+      if (!Array.isArray(buttons) || buttons.length > 2) throw new TypeError("notify.banner: at most 2 buttons");
+      send({
+        type: "banner",
+        id: String(banner.id === undefined ? "banner" : banner.id),
+        title,
+        subtitle: banner.subtitle === undefined ? null : String(banner.subtitle),
+        icon: banner.icon === undefined ? null : String(banner.icon),
+        tone: banner.tone === undefined ? null : String(banner.tone),
+        priority: banner.priority === undefined ? null : String(banner.priority),
+        duration: banner.duration === undefined ? null : Number(banner.duration),
+        buttons: buttons.map((button, index) => {
+          if (!button || !button.label || !button.action) {
+            throw new TypeError("notify.banner: button " + index + " needs a label and an action");
+          }
+          return {
+            label: String(button.label),
+            action: String(button.action),
+            value: button.value === undefined ? null : button.value,
+            primary: Boolean(button.primary),
+          };
+        }),
+      });
+    },
+    /** Takes a banner of yours away before its time; without an id, the default one. */
+    dismiss(id) {
+      send({ type: "banner", id: String(id === undefined ? "banner" : id), remove: true });
     },
   };
   const media = {

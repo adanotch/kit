@@ -287,6 +287,44 @@ test("notifications and island activities are recorded", async () => {
   );
 });
 
+test("banners are recorded, dismissed and checked", async () => {
+  const ext = await load(
+    `AdanotchKit.activity({
+      async onAction(action) {
+        if (action === "banner") AdanotchKit.notify.banner({ title: "Build failed", tone: "danger", priority: "news",
+          buttons: [{ label: "Retry", action: "retry", primary: true }] });
+        if (action === "dismiss") AdanotchKit.notify.dismiss();
+        if (action === "three") AdanotchKit.notify.banner({ title: "x", buttons: [1, 2, 3].map((n) => ({ label: "b", action: "a" + n })) });
+        if (action === "open") await AdanotchKit.island.open();
+      },
+      update() { return {}; },
+    });`,
+    { manifest: { permissions: ["notifications"] } },
+  );
+  await ext.action("banner");
+  const banner = ext.banners.get("banner");
+  assert.equal(banner?.title, "Build failed");
+  assert.equal(banner?.priority, "news");
+  assert.deepEqual(banner?.buttons, [{ label: "Retry", action: "retry", value: null, primary: true }]);
+  await ext.action("dismiss");
+  assert.equal(ext.banners.size, 0);
+  await assert.rejects(ext.action("three"), /at most 2 buttons/);
+  assert.equal(ext.banners.size, 0);
+  await ext.action("open");
+  assert.equal(ext.islandOpens, 1);
+});
+
+test("a banner needs the notifications permission", async () => {
+  const ext = await load(
+    `AdanotchKit.activity({
+      onAction() { AdanotchKit.notify.banner({ title: "Hi" }); },
+      update() { return {}; },
+    });`,
+  );
+  await assert.rejects(ext.action("go"), /notifications/);
+  assert.equal(ext.banners.size, 0);
+});
+
 test("console lines are recorded, and printed with printLogs", async () => {
   const script = `AdanotchKit.activity({ update() { console.log("hello", 1); console.warn("careful"); return {}; } });`;
   const quiet = await load(script);
