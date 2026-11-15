@@ -43,7 +43,7 @@
   },
   "publishConfig": {
     "access": "public",
-    "provenance": true
+    "provenance": false
   },
   "adanotch": {
     "minimumAppVersion": "0.1.0"
