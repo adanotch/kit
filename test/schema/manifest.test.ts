@@ -45,6 +45,18 @@ test("a full manifest is accepted: every slot, setting type, refresh form and th
       "timer.control",
       "devices.read",
       "files.drop",
+      "shelf.add",
+      "notes.append",
+      "calendar.write",
+    ],
+    commands: [
+      {
+        name: "refresh",
+        title: "Refresh extension",
+        subtitle: "Fetch latest state",
+        icon: "arrow.clockwise",
+        keywords: ["sync", "reload"],
+      },
     ],
     settings: [
       { key: "token", type: "secret", label: "Token" },
@@ -71,10 +83,13 @@ test("every permission the host accepts is allowed, and unknown ones are not", (
     "media.read",
     "media.control",
     "calendar.read",
+    "calendar.write",
     "reminders.read",
     "clipboard.read",
     "clipboard.write",
     "files.drop",
+    "shelf.add",
+    "notes.append",
   ];
   for (const permission of permissions)
     assert.deepEqual(errors({ ...minimal, permissions: [permission] }), [], permission);

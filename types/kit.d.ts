@@ -185,8 +185,37 @@ declare namespace Adanotch {
       /** Picks an interval and resets the countdown to its full length. */
       select(mode: TimerMode): Promise<TimerState>;
     };
-    /** Needs "calendar.read", and calendar access for Adanotch itself. */
-    calendar: { events(options?: { days?: number }): Promise<CalendarEvent[]> };
+    calendar: {
+      /** Needs "calendar.read", and calendar access for Adanotch itself. */
+      events(options?: { days?: number }): Promise<CalendarEvent[]>;
+      /** Needs "calendar.write", and calendar access for Adanotch itself. */
+      createEvent(event: NewCalendarEvent): Promise<{ created: boolean }>;
+    };
+    /** Needs "shelf.add". */
+    shelf: {
+      addText(text: string, options?: { name?: string }): Promise<{ name: string }>;
+      addLink(url: string, options?: { title?: string }): Promise<{ name: string }>;
+      addDropped(path: string): Promise<{ added: boolean }>;
+    };
+    /** Needs "notes.append". */
+    notes: {
+      append(text: string): Promise<{ id: string; title: string }>;
+      create(title: string, text?: string): Promise<{ id: string; title: string }>;
+    };
+    /** Keychain-backed OAuth helper and `adanotch://oauth/<id>` callback flow. */
+    oauth: {
+      callbackURL(): Promise<string>;
+      /** Opens an `https://` authorization URL (within 10 s of a user action). */
+      authorize(url: string, options?: { state?: string }): Promise<{ state: string }>;
+      getToken(key?: string): Promise<string | null>;
+      setToken(token: string, key?: string): Promise<void>;
+      clearToken(key?: string): Promise<void>;
+    };
+    /** Registers dynamic items in Adanotch's ⌘K command palette. */
+    palette: {
+      set(items: PaletteEntry[]): void;
+      clear(): void;
+    };
     /** Needs "reminders.read", and reminders access for Adanotch itself. */
     reminders: { today(): Promise<Reminder[]> };
     /**

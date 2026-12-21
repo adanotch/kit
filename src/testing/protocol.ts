@@ -30,6 +30,7 @@ export type RuntimeMessage =
   | { type: "notify"; text: string; icon?: string; tone?: string; duration?: number }
   | ActivityMessage
   | BannerMessage
+  | PaletteMessage
   | RequestMessage
   | { type: "done"; id: number | null; ms: number };
 
@@ -56,6 +57,23 @@ export interface BannerMessage {
   priority?: "news" | "normal" | null;
   duration?: number | null;
   buttons?: { label: string; action: string; value: JSONValue; primary: boolean }[];
+}
+
+/** `palette.set(...)` or `palette.clear()`. */
+export interface PaletteEntryMessage {
+  id: string;
+  title: string;
+  subtitle: string | null;
+  icon: string | null;
+  keywords: string[];
+  action: string;
+  value: JSONValue;
+  closesIsland: boolean;
+}
+
+export interface PaletteMessage {
+  type: "palette";
+  items: PaletteEntryMessage[];
 }
 
 /** The extension asks Adanotch for something: a fetch, system stats, opening a link… */

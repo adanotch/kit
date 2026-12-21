@@ -11,6 +11,7 @@ import type {
   JSONValue,
   LogLevel,
   NativeBridge,
+  PaletteEntryMessage,
   Reply,
   RequestMessage,
   RuntimeConfig,
@@ -100,6 +101,19 @@ export class TestExtension {
   readonly timerCommands: string[] = [];
   /** Banners from `notify.banner`, by id; `notify.dismiss` removes them. */
   readonly banners = new Map<string, BannerMessage>();
+  /** Items registered via `palette.set`. */
+  palette: PaletteEntryMessage[] = [];
+  /** OAuth tokens stored via `oauth.setToken`. */
+  readonly oauthTokens = new Map<string, string>();
+  /** OAuth authorize URLs opened via `oauth.authorize`. */
+  readonly oauthAuthorizeURLs: string[] = [];
+  /** Items added via `shelf.*`. */
+  readonly shelved: { kind: "text" | "link" | "dropped"; value: string; name?: string | null }[] = [];
+  /** Notes added via `notes.*`. */
+  readonly notes: { id: string; title: string; text: string }[] = [];
+  /** Events added via `calendar.createEvent`. */
+  readonly calendarEvents: { title: string; start: number; end: number | null; durationMinutes: number | null; allDay: boolean }[] = [];
+  /** How many times `island.open()` was called. */
   /** How many times `island.open()` was called. */
   islandOpens = 0;
   /** Activities from `island.show`, by id; `island.hide` removes them. */
@@ -221,6 +235,26 @@ export class TestExtension {
     return this.emit("command", { name, data });
   }
 
+  /** Simulates files dropped onto the extension card in the island. */
+  dropFiles(files: { name: string; path: string; ext: string; size: number }[]): Promise<void> {
+    return this.emit("files.drop", { files });
+  }
+
+  /** Simulates an `adanotch://oauth/<extension-id>` redirect arriving from the browser. */
+  oauthCallback(payload: {
+    code?: string | null;
+    state?: string | null;
+    error?: string | null;
+    params?: Record<string, string>;
+  }): Promise<void> {
+    return this.emit("oauth.callback", {
+      code: payload.code ?? null,
+      state: payload.state ?? null,
+      error: payload.error ?? null,
+      params: payload.params ?? {},
+    });
+  }
+
   /** Moves the fake clock (timers, `performance.now()`) forward by `ms`, firing what comes due, in order. */
   async advance(ms: number): Promise<void> {
     const end = this.#clock + ms;
@@ -319,6 +353,9 @@ export class TestExtension {
         if (message.remove) this.banners.delete(message.id);
         else this.banners.set(message.id, message);
         break;
+      case "palette":
+        this.palette = message.items;
+        break;
       case "request":
         void this.#answer(message);
         break;
@@ -351,6 +388,81 @@ export class TestExtension {
         return this.#fetch(params);
       case "secrets.get":
         return this.#secrets[String(params["key"])] ?? null;
+      case "oauth.callbackURL":
+        if (!mocked) return `adanotch://oauth/${this.id}`;
+        break;
+      case "oauth.authorize":
+        if (!mocked) {
+          const state = typeof params["state"] === "string" && params["state"] ? params["state"] : "test-state";
+          this.oauthAuthorizeURLs.push(String(params["url"]));
+          return { state };
+        }
+        break;
+      case "oauth.getToken":
+        if (!mocked) return this.oauthTokens.get(String(params["key"] ?? "default")) ?? null;
+        break;
+      case "oauth.setToken":
+        if (!mocked) {
+          this.oauthTokens.set(String(params["key"] ?? "default"), String(params["token"] ?? ""));
+          return null;
+        }
+        break;
+      case "oauth.clearToken":
+        if (!mocked) {
+          this.oauthTokens.delete(String(params["key"] ?? "default"));
+          return null;
+        }
+        break;
+      case "shelf.addText":
+        if (!mocked) {
+          const name = (typeof params["name"] === "string" && params["name"]) || `snippet-${this.shelved.length + 1}.txt`;
+          this.shelved.push({ kind: "text", value: String(params["text"] ?? ""), name });
+          return { name };
+        }
+        break;
+      case "shelf.addLink":
+        if (!mocked) {
+          const title = (typeof params["title"] === "string" && params["title"]) || `link-${this.shelved.length + 1}.webloc`;
+          this.shelved.push({ kind: "link", value: String(params["url"] ?? ""), name: title });
+          return { name: title };
+        }
+        break;
+      case "shelf.addDropped":
+        if (!mocked) {
+          this.shelved.push({ kind: "dropped", value: String(params["path"] ?? "") });
+          return { added: true };
+        }
+        break;
+      case "notes.append":
+        if (!mocked) {
+          const note = { id: `note-${this.notes.length + 1}`, title: "Note", text: String(params["text"] ?? "") };
+          this.notes.push(note);
+          return { id: note.id, title: note.title };
+        }
+        break;
+      case "notes.create":
+        if (!mocked) {
+          const note = {
+            id: `note-${this.notes.length + 1}`,
+            title: String(params["title"] ?? "Note"),
+            text: String(params["text"] ?? ""),
+          };
+          this.notes.push(note);
+          return { id: note.id, title: note.title };
+        }
+        break;
+      case "calendar.createEvent":
+        if (!mocked) {
+          this.calendarEvents.push({
+            title: String(params["title"] ?? ""),
+            start: Number(params["start"] ?? 0),
+            end: typeof params["end"] === "number" ? params["end"] : null,
+            durationMinutes: typeof params["durationMinutes"] === "number" ? params["durationMinutes"] : null,
+            allDay: Boolean(params["allDay"]),
+          });
+          return { created: true };
+        }
+        break;
       case "open":
         this.opened.push(String(params["url"]));
         return null;

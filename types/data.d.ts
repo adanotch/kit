@@ -57,6 +57,35 @@ declare namespace Adanotch {
     cycle: number;
     completedCycles: number;
   }
+  interface NewCalendarEvent {
+    title: string;
+    start: Date | number;
+    end?: Date | number;
+    durationMinutes?: number;
+    allDay?: boolean;
+  }
+  interface DroppedFile {
+    name: string;
+    path: string;
+    ext: string;
+    size: number;
+  }
+  interface OAuthCallbackPayload {
+    code: string | null;
+    state: string | null;
+    error: string | null;
+    params: Record<string, string>;
+  }
+  interface PaletteEntry {
+    id: string;
+    title: string;
+    subtitle?: string;
+    icon?: Symbol;
+    keywords?: string[];
+    action: string;
+    value?: JSONValue;
+    closesIsland?: boolean;
+  }
   interface Reminder {
     id: string;
     title: string;

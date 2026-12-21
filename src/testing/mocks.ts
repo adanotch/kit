@@ -34,6 +34,23 @@ export interface Mocks {
   "timer.read"?: () => unknown;
   "timer.control"?: (params: { command: string }) => unknown;
   "calendar.events"?: (params: { days: number }) => unknown[];
+  "calendar.createEvent"?: (params: {
+    title: string;
+    start: number;
+    end: number | null;
+    durationMinutes: number | null;
+    allDay: boolean;
+  }) => { created: boolean };
+  "shelf.addText"?: (params: { text: string; name: string | null }) => { name: string };
+  "shelf.addLink"?: (params: { url: string; title: string | null }) => { name: string };
+  "shelf.addDropped"?: (params: { path: string }) => { added: boolean };
+  "notes.append"?: (params: { text: string }) => { id: string; title: string };
+  "notes.create"?: (params: { title: string; text: string }) => { id: string; title: string };
+  "oauth.callbackURL"?: () => string;
+  "oauth.authorize"?: (params: { url: string; state: string | null }) => { state: string };
+  "oauth.getToken"?: (params: { key: string }) => string | null;
+  "oauth.setToken"?: (params: { key: string; token: string }) => void;
+  "oauth.clearToken"?: (params: { key: string }) => void;
   "reminders.today"?: () => unknown[];
   [method: string]: ((params: never) => unknown) | undefined;
 }

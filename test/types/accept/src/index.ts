@@ -1,7 +1,24 @@
 // A real extension that touches most of the API. It must type-check against @adanotch/kit's types.
 
-const { activity, ui, events, system, battery, media, calendar, reminders, clipboard, notify, island, secrets, timer } =
-  AdanotchKit;
+const {
+  activity,
+  ui,
+  events,
+  system,
+  battery,
+  media,
+  calendar,
+  reminders,
+  clipboard,
+  shelf,
+  notes,
+  oauth,
+  palette,
+  notify,
+  island,
+  secrets,
+  timer,
+} = AdanotchKit;
 
 interface Settings {
   city: string;
@@ -20,6 +37,14 @@ activity<Settings>({
       if (name === "reset") ctx.storage.clear();
       console.log(JSON.stringify(data));
     });
+    events.on("files.drop", async ({ files }) => {
+      const first = files[0];
+      if (first) await shelf.addDropped(first.path);
+    });
+    events.on("oauth.callback", async ({ code }) => {
+      if (code) await oauth.setToken(code);
+    });
+    palette.set([{ id: "quick", title: "Quick action", action: "refresh", keywords: ["sync"], closesIsland: false }]);
     setInterval(() => ctx.refresh(), 60_000);
   },
 
@@ -81,6 +106,16 @@ activity<Settings>({
     if (action === "sound" && typeof value === "boolean" && value) AdanotchKit.sound.play("Glass");
     if (action === "open") await AdanotchKit.open("https://example.com");
     await clipboard.writeText("copied");
+    await shelf.addText("hello", { name: "hello.txt" });
+    await shelf.addLink("https://example.com", { title: "Example" });
+    await notes.append("Line from extension");
+    await notes.create("Meeting", "Summary");
+    await calendar.createEvent({ title: "Demo", start: Date.now() + 60_000, durationMinutes: 30 });
+    const callback = await oauth.callbackURL();
+    if (action === "login") await oauth.authorize(`https://example.com/auth?redirect_uri=${encodeURIComponent(callback)}`);
+    const savedToken = await oauth.getToken();
+    if (savedToken) await oauth.clearToken();
+    palette.clear();
     notify.island({ text: "Done", icon: "checkmark", tone: "success", duration: 4 });
     island.show({ id: "a", compact: { leading: ui.icon("bell") }, duration: 5, priority: "attention" });
     notify.banner({

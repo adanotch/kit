@@ -37,7 +37,7 @@
       "type": "array",
       "items": {
         "type": "string",
-        "pattern": "^(system\\.stats|battery\\.read|notifications|timer\\.read|timer\\.control|devices\\.read|media\\.read|media\\.control|calendar\\.read|reminders\\.read|clipboard\\.read|clipboard\\.write|files\\.drop|network:[a-zA-Z0-9.-]+)$"
+        "pattern": "^(system\\.stats|battery\\.read|notifications|timer\\.read|timer\\.control|devices\\.read|media\\.read|media\\.control|calendar\\.read|calendar\\.write|reminders\\.read|clipboard\\.read|clipboard\\.write|files\\.drop|shelf\\.add|notes\\.append|network:[a-zA-Z0-9.-]+)$"
       }
     },
     "refresh": {
@@ -88,6 +88,27 @@
         },
         "if": { "properties": { "type": { "not": { "const": "secret" } } } },
         "then": { "required": ["default"], "properties": { "default": true } }
+      }
+    },
+    "commands": {
+      "description": "Static commands shown in Adanotch's ⌘K palette; running one fires the \"command\" event",
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": ["name", "title"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-zA-Z0-9_.-]{1,64}$" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "subtitle": { "type": "string", "maxLength": 120 },
+          "icon": { "type": "string", "maxLength": 64 },
+          "keywords": {
+            "type": "array",
+            "maxItems": 12,
+            "items": { "type": "string", "maxLength": 40 }
+          }
+        }
       }
     },
     "categories": { "type": "array", "items": { "type": "string" } }

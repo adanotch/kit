@@ -826,6 +826,8 @@
     "clipboard.change": "clipboard.read",
     "device.change": "devices.read",
     "timer.change": "timer.read",
+    "files.drop": "files.drop",
+    "oauth.callback": null,
     "network.change": null,
     "system.wake": null,
     "system.sleep": null,
@@ -958,6 +960,77 @@
   };
   const calendar = {
     events: (options) => gated("calendar.read", "calendar.events", { days: (options && options.days) || 1 }),
+    createEvent: (event) => {
+      if (!event || typeof event !== "object") throw new TypeError("calendar.createEvent: needs an event object");
+      return gated("calendar.write", "calendar.createEvent", {
+        title: String(event.title || ""),
+        start: event.start instanceof Date ? event.start.getTime() : Number(event.start),
+        end:
+          event.end === undefined || event.end === null
+            ? null
+            : event.end instanceof Date
+              ? event.end.getTime()
+              : Number(event.end),
+        durationMinutes:
+          event.durationMinutes === undefined || event.durationMinutes === null ? null : Number(event.durationMinutes),
+        allDay: Boolean(event.allDay),
+      });
+    },
+  };
+  const shelf = {
+    addText: (text, options) =>
+      gated("shelf.add", "shelf.addText", {
+        text: String(text),
+        name: options && options.name !== undefined && options.name !== null ? String(options.name) : null,
+      }),
+    addLink: (url, options) =>
+      gated("shelf.add", "shelf.addLink", {
+        url: String(url),
+        title: options && options.title !== undefined && options.title !== null ? String(options.title) : null,
+      }),
+    addDropped: (path) => gated("shelf.add", "shelf.addDropped", { path: String(path) }),
+  };
+  const notes = {
+    append: (text) => gated("notes.append", "notes.append", { text: String(text) }),
+    create: (title, text) =>
+      gated("notes.append", "notes.create", { title: String(title), text: text === undefined ? "" : String(text) }),
+  };
+  const oauth = {
+    callbackURL: () => request("oauth.callbackURL"),
+    authorize: (url, options) =>
+      request("oauth.authorize", {
+        url: String(url),
+        state: options && options.state !== undefined && options.state !== null ? String(options.state) : null,
+      }),
+    getToken: (key) => request("oauth.getToken", { key: key === undefined ? "default" : String(key) }),
+    setToken: (token, key) =>
+      request("oauth.setToken", { key: key === undefined ? "default" : String(key), token: String(token) }),
+    clearToken: (key) => request("oauth.clearToken", { key: key === undefined ? "default" : String(key) }),
+  };
+  const palette = {
+    set(items) {
+      if (!Array.isArray(items)) throw new TypeError("palette.set: items must be an array");
+      if (items.length > 50) throw new RangeError("palette.set: at most 50 items");
+      const encoded = items.map((item, index) => {
+        if (!item || typeof item !== "object" || !item.id || !item.title || !item.action) {
+          throw new TypeError("palette.set: item " + index + " needs id, title and action");
+        }
+        return {
+          id: String(item.id),
+          title: String(item.title),
+          subtitle: item.subtitle === undefined || item.subtitle === null ? null : String(item.subtitle),
+          icon: item.icon === undefined || item.icon === null ? null : String(item.icon),
+          keywords: Array.isArray(item.keywords) ? item.keywords.slice(0, 12).map(String) : [],
+          action: String(item.action),
+          value: item.value === undefined ? null : item.value,
+          closesIsland: item.closesIsland === undefined ? true : Boolean(item.closesIsland),
+        };
+      });
+      send({ type: "palette", items: encoded });
+    },
+    clear() {
+      send({ type: "palette", items: [] });
+    },
   };
   const reminders = {
     today: () => gated("reminders.read", "reminders.today"),
@@ -1136,6 +1209,10 @@
     timer,
     calendar,
     reminders,
+    shelf,
+    notes,
+    oauth,
+    palette,
     secrets,
     open,
     sound,

@@ -44,6 +44,10 @@ declare namespace Adanotch {
     };
     /** Needs "timer.read" and the Timer module on. The Focus timer started, paused, advanced or finished. */
     "timer.change": TimerState;
+    /** Needs "files.drop". Files explicitly dropped onto the extension card in the island. */
+    "files.drop": { files: DroppedFile[] };
+    /** Callback delivered when the browser redirects to `adanotch://oauth/<extension-id>`. */
+    "oauth.callback": OAuthCallbackPayload;
     "network.change": { online: boolean };
     "system.wake": null;
     "system.sleep": null;
